@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>별빛 씨앗을 지켜라!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #e0e0ff;
+            --background-color: #02021a;
+            --accent-color: #4d94ff;
+            --hover-color: #80bfff;
+            --container-bg: rgba(5, 5, 25, 0.75);
+            --danger-color: #ff4d4d;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--background-color);
+            color: var(--primary-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 1s ease-in-out;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--container-bg);
+            border: 1px solid var(--accent-color);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 25px rgba(77, 148, 255, 0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        #title {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 2.5em;
+            color: var(--hover-color);
+            font-weight: 700;
+            text-shadow: 2px 2px 5px #000;
+        }
+
+        #lives-container {
+            font-size: 2em;
+            letter-spacing: 5px;
+        }
+
+        #story-container, #choice-container {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 1.3em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+        }
+
+        .story-choice {
+            color: var(--hover-color);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px solid var(--accent-color);
+            border-radius: 5px;
+            background-color: rgba(77, 148, 255, 0.2);
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .story-choice:hover {
+            background-color: rgba(77, 148, 255, 0.4);
+            transform: scale(1.02);
+        }
+
+        #question-container {
+            background-color: rgba(10, 10, 40, 0.8);
+            padding: 25px;
+            border-radius: 5px;
+            border: 1px solid #334;
+        }
+
+        #question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .options div, .options label {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            padding: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .options.multiple-choice label:hover {
+            background-color: rgba(77, 148, 255, 0.2);
+            cursor: pointer;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            background-color: #1a1a3a;
+            border: 1px solid #445588;
+            color: var(--primary-color);
+            border-radius: 5px;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        #submit-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+
+        #submit-button:hover {
+            background-color: var(--hover-color);
+            box-shadow: 0 0 15px var(--hover-color);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.5s linear;
+        }
+
+        .feedback.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        #game-over-container, #game-clear-container {
+            display: none;
+            text-align: center;
+        }
+
+        #game-over-container h2, #game-clear-container h2 {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 3em;
+            color: var(--danger-color);
+        }
+        
+        #game-clear-container h2 {
+            color: var(--hover-color);
+        }
+
+        #game-over-container p {
+            font-size: 1.4em;
+            line-height: 1.7;
+            font-family: 'Nanum Myeongjo', serif;
+        }
+
+        #restart-button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        #game-over-container #restart-button {
+            background-color: var(--danger-color);
+        }
+
+        #restart-button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="header">
+            <h1 id="title">별빛 씨앗을 지켜라!</h1>
+            <div id="lives-container">❤️❤️❤️❤️❤️❤️</div>
+        </div>
+
+        <div id="story-container"></div>
+        <div id="choice-container"></div>
+        
+        <div id="question-container" style="display: none;">
+            <p id="question-text"></p>
+            <div class="options"></div>
+            <div class="answer-input"></div>
+            <button id="submit-button">지식 에너지 전송</button>
+            <p class="feedback"></p>
+        </div>
+
+        <div id="game-over-container">
+            <h2>항해 실패</h2>
+            <p>지식 에너지가 모두 소진되었습니다.<br>우주선은 기력을 잃고 어둠 속으로 표류하기 시작합니다.<br>포포와 젤리젤리 행성의 마지막 희망이었던 '별빛 씨앗'은<br> 차가운 우주의 미아가 되어버렸습니다.</p>
+            <button id="restart-button" onclick="location.reload()">다시 도전하기</button>
+        </div>
+
+        <div id="game-clear-container">
+            <div id="final-story-container"></div>
+            <div id="final-choice-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const gameData = {
+            lives: 6,
+            currentQuestionIndex: 0,
+            storyIndex: 0,
+            scenes: {
+                act1: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                act2: 'https://images.unsplash.com/photo-1570342890731-62d46d4592a9?q=80&w=1932&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                act3: 'https://images.unsplash.com/photo-1543699539-a6021b74a8a2?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                act4: 'https://images.unsplash.com/photo-1506443432602-ac2fcd6f54e0?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
+            },
+            story: [
+                { // 0. 시작
+                    type: 'text',
+                    scene: 'act1',
+                    text: `고요한 여름밤, 마당에 누워 쏟아질 듯한 별들을 바라보던 당신의 눈에 유독 이상하게 움직이는 별똥별 하나가 들어왔습니다.`,
+                    next: 1
+                },
+                { // 1. 불시착
+                    type: 'text',
+                    text: `그 별똥별은 점점 커지더니, '쉬이익-' 하는 소리와 함께 부드러운 빛을 내며 당신의 집 뒤뜰에 사뿐히 내려앉았습니다. 이것은 별똥별이 아니었습니다.`,
+                    next: 2
+                },
+                { // 2. 우주선
+                    type: 'text',
+                    text: `조약돌처럼 동글동글하고 은은한 진줏빛을 내는, 작고 귀여운 1인용 우주선이었습니다.\n\n당신은 어떻게 할까요?`,
+                    next: 3
+                },
+                { // 3. 첫 선택
+                    type: 'choice',
+                    choices: [
+                        { text: "[조심스럽게 다가간다]", next: 4 },
+                        { text: "[나뭇가지로 쿡쿡 찔러본다]", next: 5 },
+                        { text: "[무시하고 집으로 들어간다]", next: 6 }
+                    ]
+                },
+                { // 4: 조심스럽게 다가간다
+                    type: 'text',
+                    text: `당신이 호기심을 안고 살금살금 다가가자, 우주선의 동그란 문이 '쉬익' 소리를 내며 수증기를 내뿜고는 조용히 열렸습니다.`,
+                    next: 7
+                },
+                { // 5: 찔러본다
+                    type: 'text',
+                    text: `당신이 주워든 나뭇가지로 우주선 표면을 찌르는 순간, '삐빅! 외부 충격 감지!' 하는 기계음과 함께 우주선의 문이 벌컥 열렸습니다.`,
+                    next: 7
+                },
+                { // 6: 무시한다
+                    type: 'text',
+                    text: `'잘못 본 거겠지.' 당신은 대수롭지 않게 생각하며 집으로 돌아왔습니다.\n다음 날 아침, 뒤뜰이 있던 자리엔 거대한 구덩이만 남아있을 뿐이었습니다. 어젯밤의 모험은 그렇게 시작도 전에 끝나버렸습니다.`,
+                    next: 3 // 루프
+                },
+                { // 7: 외계인 등장
+                    type: 'text',
+                    text: `문 안쪽에서 크고 까만 눈을 가진 작은 생명체가 조심스럽게 모습을 드러냈습니다.\n그 생명체는 겁을 먹은 듯 당신과 우주선을 번갈아 쳐다보며 어쩔 줄 몰라 했습니다.`,
+                    next: 8
+                },
+                { // 8. 별빛 씨앗
+                    type: 'text',
+                    text: `손에는 작은 유리병을 꼭 쥐고 있었는데, 그 안에서는 마치 살아있는 것처럼 작은 별 하나가 희미하게 빛나고 있었습니다.`,
+                    next: 9
+                },
+                { // 9. 두 번째 선택
+                    type: 'choice',
+                    choices: [
+                        { text: "[손을 흔들며 인사한다]", next: 10 },
+                        { text: "[뒷걸음질 치며 거리를 둔다]", next: 11 },
+                    ]
+                },
+                { // 10: 인사한다
+                    type: 'text',
+                    text: `당신이 용기를 내어 손을 흔들자, 작은 생명체는 잠시 망설이더니 이내 경계를 풀고 '뾰뵥... 뾰보복...' 하는 소리를 내며 무언가 다급하게 설명하기 시작했습니다.`,
+                    next: 12
+                },
+                { // 11: 거리를 둔다
+                    type: 'text',
+                    text: `당신이 조심스럽게 거리를 두자, 작은 생명체는 당신을 해칠 생각이 없다는 듯 두 손을 들어 보였습니다. 그리고는 '뾰뵥... 뾰보복...' 하는 소리로 간절하게 무언가를 말하기 시작했습니다.`,
+                    next: 12
+                },
+                { // 12: 임무 시작
+                    type: 'text',
+                    text: `작은 외계인은 자신의 우주선을 가리키고, 유리병 속 별을 보여주고, 다시 하늘을 가리키며 발을 동동 굴렀습니다.\n그때, 우주선의 비상등이 깜빡이며 깨진 화면에 **[지식 에너지 필요... 첫 번째 질문: 달]** 이라는 글자와 함께 과학 문제가 나타났습니다.\n\n이 작은 친구에게는 당신의 도움이 절실해 보입니다.`,
+                    next: 'start_questions'
+                },
+                // --- 2막 ---
+                { // 13
+                    type: 'text',
+                    scene: 'act2',
+                    text: `당신이 첫 번째 문제를 맞히자, 우주선 내부가 환하게 빛나며 조용히 공중으로 떠올랐습니다.\n그러자 작은 외계인이 너무나 기쁜 나머지 제자리에서 껑충껑충 뛰며 외쳤습니다. **"포포! 포포!"**\n\n아마 자신의 이름인 것 같습니다. 이제야 서로 통했다는 안도감에 당신과 '포포'는 함께 미소 지었습니다.`,
+                    next: 14
+                },
+                { // 14
+                    type: 'text',
+                    text: `우주선 시스템이 일부 복구되자, 포포는 서툰 번역기로 자신의 사정을 설명해주었습니다.\n\n자신은 '반짝이는 바다' 은하의 '젤리젤리' 행성에서 왔으며, 꺼져가는 고향의 '어머니 별'을 살릴 마지막 희망인 **'별빛 씨앗'**을 품고 새로운 에너지를 찾아왔다는 것.`,
+                    next: 15
+                },
+                { // 15
+                    type: 'text',
+                    text: `당신은 이제 단순한 조력자가 아닌, 포포의 소중한 친구이자 파트너가 되어 위대한 항해를 시작합니다.\n\n붉은 화성, 거대한 목성, 아름다운 고리를 가진 토성을 지나며 당신들은 힘을 합쳐 '반짝이'가 내는 질문들을 척척 해결해 나갑니다.`,
+                    next: 'continue_questions'
+                },
+                // --- 3막 ---
+                 { // 16: 해적단 설명 추가
+                    type: 'text',
+                    scene: 'act3',
+                    text: `태양계의 끝자락, 미지의 공간으로 나아가기 직전, 포포가 갑자기 조종간을 살피며 얼굴이 하얗게 질렸습니다.\n\n"저... 저 신호는... 안돼... 이 근처에 그들이 있었을 줄이야!"`,
+                    next: 17
+                },
+                { // 17
+                    type: 'text',
+                    text: `포포는 겁에 질린 목소리로 설명했습니다.\n"우주를 떠도는 무법자, **'스크랩 우주 해적단'**이야! 낡은 우주선 부품들을 기워 붙여 만든 배를 타고 다니면서, 여행자들의 귀한 에너지나 부품을 빼앗는 악당들이지. 특히 '별빛 씨앗'처럼 특별한 에너지는 그들의 가장 큰 목표물이야!"`,
+                    next: 18
+                },
+                 { // 18
+                    type: 'text',
+                    text: `포포의 말이 끝나기 무섭게, 우주선에 강력한 경고음이 울려 퍼졌습니다! 뒤를 돌아보니, 낡고 흉측한 우주선들이 무서운 속도로 당신들을 쫓아오고 있었습니다.`,
+                    next: 19
+                },
+                 { // 19
+                    type: 'text',
+                    text: `"큰일이야! 저들이 '별빛 씨앗'의 에너지를 노리고 있어!"\n\n포포가 비명을 질렀습니다. 그때, 해적선의 레이저 한 발이 '반짝이'를 스쳐 지나갔고, 내비게이션 화면이 지지직거리며 꺼져버렸습니다.`,
+                    next: 20
+                },
+                 { // 20
+                    type: 'text',
+                    text: `길을 잃은 당신들 앞에 나타난 것은 거대한 바위들이 무질서하게 떠다니는 **소행성 지대**.\n이곳은 해적들을 따돌릴 절호의 기회이자, 길을 잃고 우주의 미아가 될 수 있는 위험한 함정이었습니다.`,
+                    next: 21
+                },
+                { // 21
+                    type: 'text',
+                    text: `"이제 '반짝이'는 믿을 수 없어... 우리의 힘으로 길을 찾아야 해!"\n\n포포는 우주선 천장의 덮개를 열었습니다. 이제 당신의 지식은 어둠 속에서 길을 찾는 유일한 **'별자리 나침반'**이 되어야 합니다.`,
+                    next: 'continue_questions'
+                },
+                // --- 결말 ---
+                { // 22
+                    type: 'text',
+                    scene: 'act4',
+                    text: `당신과 포포는 마침내 영롱한 무지갯빛을 내뿜는 거대한 공간의 문, **'은하수 웜홀'** 앞에 다다랐습니다. 저 너머가 바로 포포의 고향, '반짝이는 바다' 은하였습니다.`,
+                    next: 23
+                },
+                { // 23
+                    type: 'text',
+                    text: `우주선 안은 고요했습니다. 길고 긴 여정의 끝이 다가왔음을 두 친구는 말없이 느끼고 있었습니다.\n\n웜홀 앞에서 포포는 작은 손으로 당신의 손을 꼭 잡았습니다. 포포의 크고 까만 눈에는 고마움의 눈물과 아쉬움의 그림자가 함께 어른거렸습니다.`,
+                    next: 24
+                },
+                { // 24
+                    type: 'text',
+                    text: `"네가 없었다면 난 절대 여기까지 오지 못했을 거야... 칠흑 같은 우주에서 길을 잃었을 때, 너의 지식은 나침반이 되어주었고, 너의 용기는 등대가 되어주었어. 이 '별빛 씨앗'이 우리 행성의 어머니 별을 다시 빛나게 할 거야. 넌 나와 우리 행성 모두의 영웅이야!"`,
+                    next: 25
+                },
+                { // 25
+                    type: 'text',
+                    text: `포포는 목에 걸고 있던 작은 '소원석' 목걸이를 풀어 당신의 목에 소중하게 걸어주었습니다. 돌멩이는 당신의 체온에 닿자마자 따스하게 빛나기 시작했습니다.\n\n"이건 우리 젤리젤리 행성의 보물이야. 어떤 어둠 속에서도 스스로 희미한 빛을 내지. 우리가 다시 만날 그날까지 널 지켜줄 거야."`,
+                    next: 26
+                },
+                { // 26
+                    type: 'text',
+                    text: `포포는 마지막 인사를 건네고 조종석에 앉았습니다. 작은 우주선은 당신을 향해 진줏빛 날개를 한 번 반짝이더니, 용감하게 웜홀의 눈부신 빛 속으로 뛰어들었습니다.`,
+                    next: 27
+                },
+                { // 27
+                    type: 'text',
+                    text: `강렬한 빛이 사라진 자리에는 다시 고요한 우주의 정적만이 남았습니다.\n\n그 순간, 당신의 몸이 부드러운 빛에 감싸이는가 싶더니 눈 깜짝할 사이에 익숙한 풀냄새와 밤공기가 느껴졌습니다. 정신을 차려보니 당신은 다시 집 뒤뜰에 서 있었습니다.`,
+                    next: 28
+                },
+                { // 28
+                    type: 'text',
+                    text: `모든 것이 꿈만 같았지만, 손에는 포포가 준 소원석의 따스한 온기가 선명하게 남아있었기 때문입니다.\n\n그날 이후, 당신의 일상은 이전과 같으면서도 완전히 달라졌습니다. 학교에서 과학을 배우는 시간은 더 이상 지루하지 않았고, 밤하늘을 올려다보는 시간은 세상에서 가장 가슴 뛰는 순간이 되었습니다.`,
+                    next: 29
+                },
+                { // 29
+                    type: 'text',
+                    text: `어느 날 밤, 당신은 여느 때처럼 망원경으로 밤하늘을 관찰하고 있었습니다. 그때, 저 멀리 '반짝이는 바다' 은하가 있을 법한 방향에서 이전에는 본 적 없는, 아주 희미하지만 분명한 초록빛 별 하나가 힘차게 반짝이는 것을 발견했습니다.`,
+                    next: 30
+                },
+                { // 30
+                    type: 'text',
+                    text: `'포포가 해냈구나!'\n\n당신은 심장이 터질 듯한 기쁨에 소리쳤습니다. 그것은 젤리젤리 행성의 '어머니 별'이 다시 살아났다는 신호이자, 친구가 보내는 안부 인사였습니다.`,
+                    next: 31
+                },
+                { // 31
+                    type: 'choice',
+                    choices: [
+                        { text: "[밤하늘을 향해 웃어준다]", next: 32 },
+                        { text: "[소원석을 꼭 쥐어본다]", next: 32 },
+                    ]
+                },
+                { // 32
+                    type: 'text',
+                    text: `비록 지금은 멀리 떨어져 있지만, 언젠가 과학 기술이 더 발전하는 날, 당신은 반드시 포포를 다시 만나러 갈 것입니다.\n\n밤하늘의 별들은 더 이상 까만 도화지 위에 찍힌 점이 아니었습니다. 그것은 저마다의 이야기를 품고 빛나는 무한한 가능성이었고, 그중 하나는 당신과 가장 친한 친구가 살고 있는, 언젠가 다시 돌아갈 약속의 장소였습니다.`,
+                    next: 'game_end'
+                }
+            ],
+            questions: [
+                 { // Q1
+                    type: 'short_answer',
+                    question: "1. 다음 중 달의 모양에 대해 옳게 설명한 친구의 이름을 쓰시오.\n\n• 이준: 달은 상자처럼 생겼어.\n• 지호: 달은 둥근 공 모양이야.\n• 채린: 달은 쟁반같이 둥글고 평평한 모양이야.",
+                    answer: "지호"
+                },
+                { // Q2
+                    type: 'multiple_choice',
+                    question: "2. 다음 중 달의 표면에 대한 설명으로 옳은 것은 어느 것입니까?",
+                    options: ["① 표면이 매끈하다.","② 크고 작은 구덩이가 많다.","③ 물이 흐르는 모습을 볼 수 있다.","④ 전체적으로 밝게 보이는 곳만 있다.","⑤ 전체적으로 어둡게 보이는 곳만 있다."],
+                    answer: "②"
+                },
+                { // Q3
+                    type: 'multiple_choice',
+                    question: "3. 달 표면에서 어둡게 보이는 부분에 대한 설명으로 옳은 것은 어느 것입니까?",
+                    options: ["① 달의 산이라고 한다.","② 달의 바다라고 한다.","③ 바닷물로 가득 차 있다.","④ 얼음이 있어 어둡게 보이는 것이다.","⑤ 구름으로 가려져 어둡게 보이는 것이다."],
+                    answer: "②"
+                },
+                { // Q4
+                    type: 'multiple_choice',
+                    question: "4. 다음 <보기>에서 달과 지구의 비슷한 점을 한 가지 골라 기호를 쓰시오.\n\n<보 기>\n㉠ 물이 있다.\n㉡ 둥근 공 모양이다.\n㉢ 바다가 파란색이다.\n㉣ 충돌 구덩이가 많다.",
+                    options: ["㉠", "㉡", "㉢", "㉣"],
+                    answer: "㉡"
+                },
+                { // Q5
+                    type: 'multi_input_short_answer',
+                    question: "5. 다음은 여러 날 동안 달의 모양 변화를 나타낸 것입니다. (    ) 안에 들어갈 말을 각각 쓰시오.\n\n(  ㉠  ) → 상현달 → 보름달 → 하현달 →  (  ㉡  )",
+                    labels: ["㉠", "㉡"],
+                    answers: ["초승달", "그믐달"]
+                },
+                { // Q6
+                    type: 'multiple_choice',
+                    question: "6. 다음 중 음력 날짜와 볼 수 있는 달의 모양을 옳게 짝 지은 것은 어느 것입니까?",
+                    options: ["① 음력 3일~4일 무렵 – 상현달","② 음력 7일~8일 무렵 - 하현달","③ 음력 15일 무렵 - 초승달","④ 음력 22일~23일 무렵 - 보름달","⑤ 음력 27일~28일 무렵 - 그믐달"],
+                    answer: "⑤"
+                },
+                { // Q7 - 변경됨
+                    type: 'multiple_choice',
+                    question: "7. 초승달에 대한 설명으로 옳지 않은 것은 어느 것입니까?",
+                    options: ["① 가느다란 눈썹 모양이다.","② 음력 3일~4일 무렵에 볼 수 있다.","③ 이 달이 뜨고 약 4일 후 하현달이 뜬다.","④ 시간이 지나면 밝은 부분이 점점 커진다."],
+                    answer: "③"
+                },
+                { // Q8 - 변경됨
+                    type: 'custom_essay',
+                    question: "8. 오늘 초승달 모양을 관찰하였습니다. 같은 모양의 달을 언제 다시 관찰할 수 있는지 쓰고 그렇게 생각한 까닭을 쓰시오.",
+                    answer: ["30", "한달", "한 달"]
+                },
+                { // Q9
+                    type: 'multiple_choice',
+                    question: "9. 다음 (     ) 안에 공통으로 들어갈 말로 옳은 것은 어느 것입니까?\n\n(    )을/를 중심으로 (    )의 영향을 받는 천체와 (    )의 영향이 미치는 공간을 통틀어 태양계라고 한다.",
+                    options: ["① 달", "② 별", "③ 우주", "④ 태양", "⑤ 지구"],
+                    answer: "④"
+                },
+                { // Q10
+                    type: 'multiple_choice',
+                    question: "10. 다음 중 태양계에서 유일하게 스스로 빛을 내는 천체는 어느 것입니까?",
+                    options: ["① 태양", "② 혜성", "③ 행성", "④ 위성", "⑤ 소행성"],
+                    answer: "①"
+                },
+                { // Q11
+                    type: 'multiple_choice',
+                    question: "11. 다음 중 태양계 구성원에 대한 설명으로 옳은 것은 어느 것입니까?",
+                    options: ["① 태양계의 중심에는 수성이 있다.","② 지구 주위를 도는 천체는 혜성이다.","③ 수성, 금성, 지구, 화성은 소행성이다.","④ 달은 지구에서 가장 가까운 행성이다.","⑤ 목성, 토성, 천왕성, 해왕성은 행성이다."],
+                    answer: "⑤"
+                },
+                { // Q12
+                    type: 'multiple_choice',
+                    question: "12. 다음은 어떤 행성에 대한 설명입니까?\n\n• 흰색이나 연한 갈색을 띤다.\n• 표면에 줄무늬가 있고 고리가 있다.",
+                    options: ["① 수성", "② 금성", "③ 지구", "④ 화성", "⑤ 목성"],
+                    answer: "⑤"
+                },
+                { // Q13
+                    type: 'multiple_choice',
+                    question: "13. 다음 중 지구와 표면 상태가 같은 행성을 골라 기호를 쓰시오.\n(※ 표면이 암석으로 된 행성)",
+                    options: ["㉠ 수성", "㉡ 토성", "㉢ 천왕성"],
+                    answer: "㉠"
+                },
+                { // Q14
+                    type: 'multiple_checkbox',
+                    question: "14. 다음과 같은 분류 기준으로 분류하였을 때 ‘그렇지 않다’로 분류할 수 있는 행성을 두 가지 고르시오.\n\n분류 기준: 고리가 있는가?",
+                    options: ["① 수성", "② 화성", "③ 토성", "④ 천왕성", "⑤ 해왕성"],
+                    answers: ["①", "②"]
+                },
+                { // Q15
+                    type: 'essay',
+                    question: "15. 태양계 행성 모형을 만들기 위해 탁구공을 이용해 지구 모형을 만들었습니다. 태양계 행성의 크기를 고려하여 목성을 표현하는 방법을 쓰시오.",
+                    answer: "any"
+                },
+                { // Q16
+                    type: 'multi_input_short_answer',
+                    question: "16. 다음은 태양계 행성을 크기가 큰 순서대로 나열한 것입니다. (    ) 안에 들어갈 행성을 각각 쓰시오.\n\n(  ㉠  ) > 토성 > 천왕성 > 해왕성 > 지구 > 금성 > 화성 > (  ㉡  )",
+                    labels: ["㉠", "㉡"],
+                    answers: ["목성", "수성"]
+                },
+                { // Q17
+                    type: 'multiple_choice',
+                    question: "17. 다음 중 별을 관찰하는 방법으로 옳은 어느 것입니까?",
+                    options: ["① 날씨가 흐린 날에 관찰한다.","② 해가 떠 있는 시간에 관찰한다.","③ 주변이 탁 트인 곳에서 관찰한다.","④ 늦은 시간에 보호자 없이 관찰한다.","⑤ 주변에 불빛이 많은 곳에서 관찰한다."],
+                    answer: "③"
+                },
+                { // Q18 - 변경됨
+                    type: 'short_answer',
+                    question: "18. 밤하늘에 무리 지어 있는 것처럼 보이는 별을 서로 연결해 이름을 붙인 것을 무엇이라고 하는지 쓰시오.",
+                    answer: "별자리"
+                },
+                { // Q19 - 변경됨
+                    type: 'multiple_choice',
+                    question: "19. 다음은 작은곰자리에 대한 설명입니다. 이 설명으로 옳은 것은 어느 것입니까?",
+                    options: ["① 큰곰자리라고도 부른다.","② 카시오페이아자리라고도 부른다.","③ 북극성 주변의 별자리이다.","④ 알파벳 엠(M) 자 모양처럼 생겼다.","⑤ 꼬리 쪽에 있는 7개의 별을 북두칠성이라고 한다."],
+                    answer: "③"
+                },
+                { // Q20
+                    type: 'multiple_choice',
+                    question: "20. 다음 중 북극성에 대한 설명으로 옳은 것은 어느 것입니까?",
+                    options: ["① 초저녁에만 볼 수 있다.","② 행성 주위를 도는 천체이다.","③ 태양의 주위를 도는 행성이다.","④ 북쪽에서 거의 움직이지 않는다.","⑤ 한 달에 한 번 북쪽 하늘에서 볼 수 있다."],
+                    answer: "④"
+                }
+            ]
+        };
+
+        const storyContainer = document.getElementById('story-container');
+        const choiceContainer = document.getElementById('choice-container');
+        const questionContainer = document.getElementById('question-container');
+        const livesContainer = document.getElementById('lives-container');
+        const gameOverContainer = document.getElementById('game-over-container');
+        const gameClearContainer = document.getElementById('game-clear-container');
+        const finalStoryContainer = document.getElementById('final-story-container');
+        const finalChoiceContainer = document.getElementById('final-choice-container');
+        const submitButton = document.getElementById('submit-button');
+        
+        const storyCheckpoints = [1, 5, 12]; 
+
+        function updateLivesDisplay() {
+            livesContainer.textContent = '❤️'.repeat(gameData.lives) + '🖤'.repeat(6 - gameData.lives);
+            if (gameData.lives <= 0) {
+                setTimeout(() => {
+                    questionContainer.style.display = 'none';
+                    storyContainer.style.display = 'none';
+                    choiceContainer.style.display = 'none';
+                    document.getElementById('header').style.display = 'none';
+                    gameOverContainer.style.display = 'block';
+                }, 500);
+            }
+        }
+        
+        function normalizeAnswer(str) {
+             if (typeof str !== 'string') return '';
+            return str.replace(/[,\s]/g, '');
+        }
+
+        function checkAnswer() {
+            const currentQuestion = gameData.questions[gameData.currentQuestionIndex];
+            const feedbackEl = questionContainer.querySelector('.feedback');
+            let isCorrect = false;
+
+            switch (currentQuestion.type) {
+                case 'short_answer':
+                    const input = document.getElementById('answer-input').value;
+                    if (normalizeAnswer(input).includes(normalizeAnswer(currentQuestion.answer))) {
+                        isCorrect = true;
+                    }
+                    break;
+                case 'multiple_choice':
+                    const selectedOption = document.querySelector('input[name="option"]:checked');
+                    if (selectedOption && normalizeAnswer(selectedOption.value) === normalizeAnswer(currentQuestion.answer.charAt(0))) {
+                        isCorrect = true;
+                    }
+                    break;
+                case 'multi_input_short_answer':
+                    const inputs = document.querySelectorAll('.answer-input input');
+                    let correctCount = 0;
+                    for(let i = 0; i < inputs.length; i++) {
+                        if (normalizeAnswer(inputs[i].value) === normalizeAnswer(currentQuestion.answers[i])) {
+                            correctCount++;
+                        }
+                    }
+                    if (correctCount === inputs.length) {
+                        isCorrect = true;
+                    }
+                    break;
+                case 'essay':
+                    const essayInput = document.getElementById('answer-input').value;
+                    if (essayInput.trim().length > 0) {
+                        isCorrect = true;
+                    }
+                    break;
+                case 'custom_essay':
+                    const customInput = document.getElementById('answer-input').value;
+                    isCorrect = currentQuestion.answer.some(keyword => customInput.includes(keyword));
+                    break;
+                case 'multiple_checkbox':
+                    const checkedBoxes = document.querySelectorAll('input[name="option"]:checked');
+                    const selectedAnswers = Array.from(checkedBoxes).map(cb => normalizeAnswer(cb.value));
+                    const correctAnswers = currentQuestion.answers.map(ans => normalizeAnswer(ans.charAt(0)));
+                    
+                    if (selectedAnswers.length > 0) {
+                       isCorrect = selectedAnswers.every(sa => correctAnswers.includes(sa)) && selectedAnswers.length === correctAnswers.length;
+                    }
+                    break;
+            }
+
+            if (isCorrect) {
+                feedbackEl.textContent = '정답! 우주선에 지식 에너지가 충전됩니다!';
+                feedbackEl.style.color = 'lightgreen';
+                feedbackEl.classList.add('show');
+                setTimeout(() => {
+                    gameData.currentQuestionIndex++;
+                    if (gameData.currentQuestionIndex === storyCheckpoints[1]) {
+                        gameData.storyIndex = 13;
+                        advanceStory();
+                    } else if (gameData.currentQuestionIndex === storyCheckpoints[2]) {
+                         gameData.storyIndex = 16;
+                         advanceStory();
+                    } else if (gameData.currentQuestionIndex === gameData.questions.length) {
+                        gameClear();
+                    }
+                    else {
+                        displayQuestion();
+                    }
+                }, 1500);
+            } else {
+                gameData.lives--;
+                updateLivesDisplay();
+                feedbackEl.textContent = '오답... 에너지가 불안정해! 조심해!';
+                feedbackEl.style.color = 'var(--danger-color)';
+                feedbackEl.classList.add('show');
+                 setTimeout(() => {
+                    feedbackEl.classList.remove('show');
+                }, 2000);
+            }
+        }
+        
+        function displayQuestion() {
+            const currentQuestion = gameData.questions[gameData.currentQuestionIndex];
+            const qText = document.getElementById('question-text');
+            const qOptions = document.querySelector('.options');
+            const qInput = document.querySelector('.answer-input');
+            const feedbackEl = questionContainer.querySelector('.feedback');
+            
+            feedbackEl.classList.remove('show');
+            qText.innerText = currentQuestion.question;
+            qOptions.innerHTML = '';
+            qInput.innerHTML = '';
+            qOptions.className = 'options';
+
+            switch (currentQuestion.type) {
+                case 'short_answer':
+                case 'essay':
+                case 'custom_essay':
+                    qInput.innerHTML = `<input type="text" id="answer-input" placeholder="답을 입력하세요...">`;
+                    break;
+                case 'multiple_choice':
+                    qOptions.classList.add('multiple-choice');
+                    currentQuestion.options.forEach(option => {
+                        const optionValue = normalizeAnswer(option.match(/^((\S+?))/)[1]);
+                        qOptions.innerHTML += `
+                            <label>
+                                <input type="radio" name="option" value="${optionValue}"> ${option}
+                            </label><br>
+                        `;
+                    });
+                    break;
+                case 'multi_input_short_answer':
+                     currentQuestion.labels.forEach((label, index) => {
+                         qInput.innerHTML += `<label for="answer-input-${index}">${label}: </label><input type="text" id="answer-input-${index}" placeholder="${label}의 답"><br>`;
+                     });
+                    break;
+                case 'multiple_checkbox':
+                    qOptions.classList.add('multiple-checkbox');
+                    currentQuestion.options.forEach(option => {
+                        const optionValue = normalizeAnswer(option.match(/^((\S+?))/)[1]);
+                         qOptions.innerHTML += `
+                            <label>
+                                <input type="checkbox" name="option" value="${optionValue}"> ${option}
+                            </label><br>
+                        `;
+                    });
+                    break;
+            }
+            storyContainer.style.display = 'none';
+            choiceContainer.style.display = 'none';
+            questionContainer.style.display = 'block';
+
+             if (currentQuestion.type !== 'multiple_choice' && currentQuestion.type !== 'multiple_checkbox') {
+                const firstInput = qInput.querySelector('input');
+                if (firstInput) {
+                    firstInput.focus();
+                }
+             }
+        }
+        
+        function advanceStory(nextIndex) {
+            if (nextIndex !== undefined) {
+                gameData.storyIndex = nextIndex;
+            }
+            const currentStory = gameData.story[gameData.storyIndex];
+
+            if (currentStory.scene) {
+                document.body.style.backgroundImage = `url('${gameData.scenes[currentStory.scene]}')`;
+            }
+            
+            questionContainer.style.display = 'none';
+            const storyTarget = gameClearContainer.style.display === 'block' ? finalStoryContainer : storyContainer;
+            const choiceTarget = gameClearContainer.style.display === 'block' ? finalChoiceContainer : choiceContainer;
+
+            if (currentStory.type === 'text') {
+                storyTarget.innerText = currentStory.text;
+                choiceTarget.innerHTML = `<a href="#" class="story-choice" onclick="handleStoryContinuation('${currentStory.next}')">[계속...]</a>`;
+                storyTarget.style.display = 'block';
+                choiceTarget.style.display = 'block';
+            } else if (currentStory.type === 'choice') {
+                storyTarget.style.display = 'block';
+                choiceTarget.innerHTML = '';
+                currentStory.choices.forEach(choice => {
+                    choiceTarget.innerHTML += `<a href="#" class="story-choice" onclick="handleStoryContinuation('${choice.next}')">${choice.text}</a>`;
+                });
+                choiceTarget.style.display = 'block';
+            }
+        }
+
+        function handleStoryContinuation(nextIndexStr) {
+            if (nextIndexStr === 'start_questions' || nextIndexStr === 'continue_questions') {
+                displayQuestion();
+            } else if (nextIndexStr === 'game_end') {
+                finalChoiceContainer.innerHTML = `<button id="restart-button" onclick="location.reload()">새로운 게임 시작</button>`;
+            }
+            else {
+                const nextIndex = parseInt(nextIndexStr);
+                advanceStory(nextIndex);
+            }
+        }
+
+        function gameClear() {
+            document.body.style.backgroundImage = `url('${gameData.scenes.act4}')`;
+            questionContainer.style.display = 'none';
+            storyContainer.style.display = 'none';
+            choiceContainer.style.display = 'none';
+            document.getElementById('header').style.display = 'none';
+            gameClearContainer.style.display = 'block';
+            finalStoryContainer.innerHTML = `<h2 style="font-family: 'Nanum Myeongjo', serif; font-size: 2.5em; color: var(--hover-color);">새로운 약속의 별이 뜨다</h2>`;
+            gameData.storyIndex = 22; // 결말 스토리 시작 인덱스
+            advanceStory();
+        }
+
+        submitButton.addEventListener('click', checkAnswer);
+        
+        questionContainer.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') {
+                e.preventDefault();
+                checkAnswer();
+            }
+        });
+
+        // Start the game
+        advanceStory(0);
+
+    </script>
+</body>
+</html>
